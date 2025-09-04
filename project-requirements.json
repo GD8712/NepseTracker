@@ -1,0 +1,198 @@
+{
+    "project": {
+      "name": "NEPSE Mutual Fund Tracker",
+      "description": "A web application to track mutual funds in Nepal Stock Exchange (NEPSE) with web scraping capabilities",
+      "version": "1.0.0",
+      "type": "full-stack-web-application"
+    },
+    "architecture": {
+      "backend": {
+        "framework": "Encore.ts",
+        "language": "TypeScript",
+        "runtime": "Node.js",
+        "services": [
+          "mutualfund",
+          "scraper"
+        ]
+      },
+      "frontend": {
+        "framework": "React",
+        "language": "TypeScript",
+        "build_tool": "Vite",
+        "styling": "Tailwind CSS",
+        "ui_components": "shadcn/ui"
+      },
+      "database": {
+        "type": "PostgreSQL",
+        "version": "15+",
+        "orm": "Encore.ts SQL Database"
+      }
+    },
+    "system_requirements": {
+      "node_version": "20.x",
+      "npm_version": "10.x",
+      "memory": "2GB",
+      "storage": "10GB",
+      "cpu": "2 cores"
+    },
+    "development_dependencies": {
+      "required_tools": [
+        "@encore/cli",
+        "typescript",
+        "vite",
+        "@vitejs/plugin-react"
+      ],
+      "ui_libraries": [
+        "react",
+        "react-dom",
+        "react-router-dom",
+        "recharts",
+        "lucide-react"
+      ],
+      "dev_tools": [
+        "@types/node",
+        "@types/react",
+        "@types/react-dom",
+        "tailwindcss",
+        "autoprefixer",
+        "postcss"
+      ]
+    },
+    "runtime_dependencies": {
+      "backend": [
+        "encore.dev",
+        "typescript"
+      ],
+      "frontend": [
+        "react",
+        "react-dom",
+        "react-router-dom",
+        "recharts",
+        "lucide-react"
+      ]
+    },
+    "database_schema": {
+      "tables": [
+        {
+          "name": "mutual_funds",
+          "columns": [
+            {"name": "id", "type": "BIGSERIAL", "constraints": "PRIMARY KEY"},
+            {"name": "ticker", "type": "TEXT", "constraints": "NOT NULL UNIQUE"},
+            {"name": "fundname", "type": "TEXT", "constraints": "NOT NULL"},
+            {"name": "link", "type": "TEXT", "constraints": "NOT NULL"}
+          ]
+        },
+        {
+          "name": "prices",
+          "columns": [
+            {"name": "id", "type": "BIGSERIAL", "constraints": "PRIMARY KEY"},
+            {"name": "mutual_fund_id", "type": "BIGINT", "constraints": "NOT NULL REFERENCES mutual_funds(id) ON DELETE CASCADE"},
+            {"name": "date", "type": "DATE", "constraints": "NOT NULL"},
+            {"name": "price", "type": "DOUBLE PRECISION", "constraints": "NOT NULL"}
+          ],
+          "constraints": [
+            "UNIQUE(mutual_fund_id, date)"
+          ],
+          "indexes": [
+            "idx_prices_mutual_fund_date ON prices(mutual_fund_id, date DESC)"
+          ]
+        }
+      ]
+    },
+    "environment_variables": {
+      "required": [
+        "DATABASE_URL",
+        "NODE_ENV"
+      ],
+      "optional": [
+        "REDIS_URL",
+        "PORT",
+        "HOSTNAME"
+      ]
+    },
+    "build_process": {
+      "steps": [
+        "Install Node.js 20.x",
+        "Install Encore CLI globally: npm install -g @encore/cli",
+        "Install dependencies: npm install",
+        "Run database migrations: encore db migrate",
+        "Build frontend: npm run build",
+        "Start application: encore run"
+      ]
+    },
+    "docker_configuration": {
+      "base_image": "node:20-alpine",
+      "exposed_ports": [4000],
+      "volumes": [
+        "./logs:/app/logs"
+      ],
+      "environment": {
+        "NODE_ENV": "production",
+        "PORT": "4000"
+      }
+    },
+    "features": {
+      "mutual_fund_management": [
+        "Add mutual funds with ticker and source link",
+        "List all mutual funds with latest prices",
+        "Delete mutual funds",
+        "View individual mutual fund details"
+      ],
+      "price_tracking": [
+        "Manual price entry",
+        "Web scraping from provided links",
+        "Daily price updates",
+        "Price history (last 100 days)",
+        "Duplicate prevention (one price per day)"
+      ],
+      "data_visualization": [
+        "Price charts with XY scale",
+        "Price history table",
+        "Price change indicators",
+        "Responsive design"
+      ],
+      "web_scraping": [
+        "Automated price extraction from web pages",
+        "Batch scraping for all mutual funds",
+        "Error handling and reporting"
+      ]
+    },
+    "api_endpoints": {
+      "mutualfund_service": [
+        "GET /mutualfunds - List all mutual funds",
+        "GET /mutualfunds/:id - Get single mutual fund",
+        "POST /mutualfunds - Create mutual fund",
+        "DELETE /mutualfunds/:id - Delete mutual fund",
+        "GET /mutualfunds/:id/prices - Get price history",
+        "POST /mutualfunds/prices - Add price entry"
+      ],
+      "scraper_service": [
+        "POST /scrape/:mutualFundId - Scrape single mutual fund",
+        "POST /scrape/all - Scrape all mutual funds"
+      ]
+    },
+    "deployment": {
+      "method": "Docker Compose",
+      "services": [
+        "PostgreSQL database",
+        "Redis cache (optional)",
+        "Main application",
+        "Nginx reverse proxy (optional)"
+      ],
+      "ports": [
+        "80:80 (HTTP)",
+        "443:443 (HTTPS)",
+        "4000:4000 (Application)",
+        "5432:5432 (PostgreSQL)",
+        "6379:6379 (Redis)"
+      ]
+    },
+    "installation_instructions": [
+      "Clone the repository",
+      "Copy docker-compose.yml to your server",
+      "Create .env file with required environment variables",
+      "Run: docker-compose up -d",
+      "Access application at http://localhost or your domain"
+    ]
+  }
+  
