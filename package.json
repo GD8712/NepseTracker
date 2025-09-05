@@ -1,0 +1,64 @@
+{
+  "name": "nepse-mutual-fund-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A web application to track mutual funds in Nepal Stock Exchange (NEPSE) with web scraping capabilities",
+  "type": "module",
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:*\"",
+    "dev:backend": "encore run --port ${PORT:-4000}",
+    "dev:frontend": "vite",
+    "build": "npm run typecheck && rimraf dist && tsc -p tsconfig.json && vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "encore run --port ${PORT:-4000}",
+    "db:migrate": "encore db migrate",
+    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "format": "prettier -w \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "test": "vitest",
+    "preview": "vite preview --port 5173",
+    "docker:build": "docker build -t nepse-tracker:latest .",
+    "docker:run": "docker run --rm -p 4000:4000 --env-file .env -v $(pwd)/logs:/app/logs --name nepse-tracker nepse-tracker:latest"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "cheerio": "^1.0.0-rc.12",
+    "dotenv": "^16.4.5",
+    "encore.dev": "*",
+    "lucide-react": "^0.441.0",
+    "pino": "^9.3.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.1",
+    "recharts": "^2.12.7"
+  },
+  "devDependencies": {
+    "@encore/cli": "^1.0.0",
+    "@types/node": "^20.14.10",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.19",
+    "concurrently": "^9.0.1",
+    "eslint": "^9.9.0",
+    "postcss": "^8.4.41",
+    "prettier": "^3.3.3",
+    "rimraf": "^5.0.7",
+    "tailwindcss": "^3.4.10",
+    "tailwindcss-animate": "^1.0.7",
+    "tailwind-merge": "^2.5.2",
+    "class-variance-authority": "^0.7.0",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.1",
+    "vitest": "^2.0.5"
+  },
+  "browserslist": [
+    ">0.2%",
+    "not dead",
+    "not op_mini all"
+  ]
+}
